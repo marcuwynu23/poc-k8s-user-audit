@@ -1,4 +1,4 @@
-# poc-k8s-kind-audit
+# poc-k8s-user-audit
 
 ## Objectives
 
