@@ -50,10 +50,9 @@ rules:
 - level: Metadata
   users: ["*"]
   verbs: ["*"]
-  resources: ["*"]
 ```
 
-Create `kind-config.yaml` (mounts the audit policy and enables kube-apiserver audit flags):
+Create `kind-config-v1beta4-list.yaml` (mounts the audit policy and enables kube-apiserver audit flags):
 
 ```yaml
 kind: Cluster
@@ -67,17 +66,22 @@ nodes:
     readOnly: true
   kubeadmConfigPatches:
   - |
-    apiVersion: kubeadm.k8s.io/v1beta3
+    apiVersion: kubeadm.k8s.io/v1beta4
     kind: ClusterConfiguration
     metadata:
       name: config
     apiServer:
       extraArgs:
-        "audit-policy-file": "/etc/kubernetes/pki/audit-policy.yaml"
-        "audit-log-path": "/var/log/kube-audit/audit.log"
-        "audit-log-maxage": "30"
-        "audit-log-maxbackup": "3"
-        "audit-log-maxsize": "100"
+      - name: audit-policy-file
+        value: /etc/kubernetes/pki/audit-policy.yaml
+      - name: audit-log-path
+        value: /var/log/kube-audit/audit.log
+      - name: audit-log-maxage
+        value: "30"
+      - name: "audit-log-maxbackup"
+        value: "3"
+      - name: "audit-log-maxsize"
+        value: "100"
       extraVolumes:
       - name: audit-policy
         hostPath: /etc/kubernetes/pki/audit-policy.yaml
@@ -94,13 +98,13 @@ nodes:
 **Linux:**
 
 ```bash
-kind create cluster --config kind-config.yaml --name rbac-audit
+kind create cluster --config kind-config-v1beta4-list.yaml --name rbac-audit
 ```
 
 **Windows:**
 
 ```ps1
-kind create cluster --config kind-config.yaml --name rbac-audit
+kind create cluster --config kind-config-v1beta4-list.yaml --name rbac-audit
 ```
 
 Verify:
@@ -117,7 +121,7 @@ kubectl cluster-info --context kind-rbac-audit
 kubectl cluster-info --context kind-rbac-audit
 ```
 
-> **Important about audit logging:** The `kubeadmConfigPatches` in `kind-config.yaml` is the documented way to enable kube-apiserver audit logging in kind. However, in some environments (including kind v0.33.0 on Windows/Docker Desktop), these patches may be silently ignored and the audit flags will not appear in the kube-apiserver static pod manifest. If that happens, audit logging will not work until you manually patch the manifest or use a kind version that properly applies `kubeadmConfigPatches`.
+> **Important about audit logging:** The `kubeadmConfigPatches` in `kind-config-v1beta4-list.yaml` is the documented way to enable kube-apiserver audit logging in kind. However, in some environments (including kind v0.33.0 on Windows/Docker Desktop), these patches may be silently ignored and the audit flags will not appear in the kube-apiserver static pod manifest. If that happens, audit logging will not work until you manually patch the manifest or use a kind version that properly applies `kubeadmConfigPatches`.
 
 Check if audit flags were applied:
 
