@@ -3,10 +3,7 @@ kind: Policy
 rules:
 - level: RequestResponse
   users: ["mark", "wayne"]
-  verbs: ["*"]
   resources:
   - group: ""
     resources: ["pods", "services", "deployments", "namespaces", "nodes"]
 - level: Metadata
-  users: ["*"]
-  verbs: ["*"]
