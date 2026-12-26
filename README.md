@@ -43,14 +43,13 @@ kind: Policy
 rules:
 - level: RequestResponse
   users: ["mark", "wayne"]
-  verbs: ["*"]
   resources:
   - group: ""
     resources: ["pods", "services", "deployments", "namespaces", "nodes"]
 - level: Metadata
-  users: ["*"]
-  verbs: ["*"]
 ```
+
+> **Note:** In an audit policy, `users` and `verbs` are matched exactly — `"*"` is not a wildcard (only `resources` and `nonResourceURLs` support `*`). Omit the field (or use an empty list) to match all, as in the catch-all `Metadata` rule above.
 
 Create `kind-config-v1beta4-list.yaml` (mounts the audit policy and enables kube-apiserver audit flags):
 
@@ -881,6 +880,8 @@ docker exec rbac-audit-control-plane cat /var/log/kube-audit/audit.log | jq 'sel
 docker exec rbac-audit-control-plane cat /var/log/kube-audit/audit.log | Select-String "mark"
 docker exec rbac-audit-control-plane cat /var/log/kube-audit/audit.log | Select-String "wayne"
 ```
+
+> **Tip:** `Select-String "mark"` also matches `allowWatchBookmarks`. For exact user matches, use `Select-String '"username":"mark"'`.
 
 Example fields to trace per user:
 
